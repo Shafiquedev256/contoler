@@ -1,4 +1,4 @@
-import { eaRoute, HttpError, text } from '@/lib/http';
+import { eaRoute, text } from '@/lib/http';
 import { Pair } from '@/lib/models';
 
 /**
@@ -8,8 +8,8 @@ import { Pair } from '@/lib/models';
  */
 export const GET = eaRoute(async (request) => {
   const broker = new URL(request.url).searchParams.get('broker');
-  if (!broker) throw new HttpError(400, 'broker is required');
-  const pairs = await Pair.find({ broker, archived: false }).sort({ symbol: 1 }).lean();
+  // The EA asks for its own broker; the price server asks for every pair.
+  const pairs = await Pair.find({ ...(broker && { broker }), archived: false }).sort({ symbol: 1 }).lean();
   const lines = pairs.map((p) =>
     [p._id, p.symbol, p.a.serverTime, p.a.price, p.b.serverTime, p.b.price, p.createdServerTime].join('|'),
   );

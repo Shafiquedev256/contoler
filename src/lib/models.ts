@@ -133,3 +133,13 @@ export const Pair = model('Pair', pairSchema);
 export const Zone = model('Zone', zoneSchema);
 export const Alert = model('Alert', alertSchema);
 export const Leg = model('Leg', legSchema);
+
+/** The EA's chart objects for one pair and timeframe, stored as sent. */
+const drawingSchema = new Schema({
+  pairId: { type: Schema.Types.ObjectId, required: true },
+  timeframe: { type: String, enum: TIMEFRAMES, required: true },
+  lines: { type: Schema.Types.Mixed, default: [] },
+  texts: { type: Schema.Types.Mixed, default: [] },
+});
+drawingSchema.index({ pairId: 1, timeframe: 1 }, { unique: true });
+export const Drawing = model('Drawing', drawingSchema);

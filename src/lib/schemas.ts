@@ -109,3 +109,13 @@ export const credentialsSchema = z.object({
   username: z.string().trim().min(3).max(64),
   password: z.string().min(10, 'Use at least 10 characters').max(200),
 });
+
+const colour = z.string().regex(/^#[0-9A-F]{6}$/i);
+
+/** lines: [t1, p1, t2, p2, style, colour]; texts: [t, price, text, anchor, colour] */
+export const drawingSchema = z.object({
+  anchorId: objectId,
+  timeframe: z.enum(TIMEFRAMES),
+  lines: z.array(z.tuple([epoch, z.number(), epoch, z.number(), z.number().int(), colour])).max(2000),
+  texts: z.array(z.tuple([epoch, z.number(), z.string().max(40), z.number().int(), colour])).max(2000),
+});

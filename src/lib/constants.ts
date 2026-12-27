@@ -1,5 +1,5 @@
 export const TIMEFRAMES = ['D1', 'H4', 'H1', 'M30', 'M15', 'M5'] as const;
-export const ZONE_LEVELS = ['D1', 'H4'] as const;
+export const ZONE_LEVELS = TIMEFRAMES; // the EA saves zones on any of them
 export const ZONE_STATUSES = ['fresh', 'touched', 'confirmed', 'invalidated'] as const;
 export const ACTIVE_ZONE_STATUSES = ['fresh', 'touched'] as const;
 export const ALERT_TYPES = ['BOS', 'MSS', 'NEW_ZONE', 'ZONE_TOUCH', 'CONFIRMATION'] as const;

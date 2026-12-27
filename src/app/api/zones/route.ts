@@ -17,6 +17,8 @@ export const GET = userRoute(async (request) => {
   else if (q.get('state') === 'active') filter.status = { $in: ACTIVE_ZONE_STATUSES };
   else if (q.get('state') === 'historical') filter.status = { $nin: ACTIVE_ZONE_STATUSES };
 
-  const zones = await Zone.find(filter).sort({ formedAt: -1 }).limit(500).lean();
+  // One pair's chart needs all of its zones.
+  const limit = pair.success ? 5000 : 500;
+  const zones = await Zone.find(filter).sort({ formedAt: -1 }).limit(limit).lean();
   return json({ zones });
 });
