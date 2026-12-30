@@ -119,3 +119,20 @@ export const drawingSchema = z.object({
   lines: z.array(z.tuple([epoch, z.number(), epoch, z.number(), z.number().int(), colour])).max(2000),
   texts: z.array(z.tuple([epoch, z.number(), z.string().max(40), z.number().int(), colour])).max(2000),
 });
+
+const zoneFields = {
+  level: z.enum(ZONE_LEVELS),
+  direction: z.enum(['demand', 'supply']),
+  top: price,
+  bottom: price,
+};
+
+/** A zone added by hand. candleTime (seconds) is where it starts on the chart. */
+export const zoneCreateSchema = z
+  .object({ ...zoneFields, pairId: objectId, candleTime: epoch.min(1).optional() })
+  .refine((v) => v.top > v.bottom, { message: 'Top must be above bottom' });
+
+export const zoneUpdateSchema = z
+  .object({ ...zoneFields, status: z.enum(ZONE_STATUSES) })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to change' });
