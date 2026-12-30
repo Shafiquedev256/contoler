@@ -76,6 +76,9 @@ const zoneSchema = new Schema(
     confirmedAt: Date,
     invalidatedAt: Date,
     archived: { type: Boolean, default: false },
+    // Set from the app. The EA's snapshot never overwrites or restores these.
+    manual: { type: Boolean, default: false },
+    deleted: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

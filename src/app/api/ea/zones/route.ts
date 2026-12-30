@@ -11,9 +11,15 @@ export const PUT = eaRoute(async (request) => {
   if (!pair || pair.archived) return json({ ignored: true });
   await Zone.init();
 
-  if (zones.length) {
+  // Zones edited or deleted in the app are left as the user set them.
+  const locked = new Set<string>(
+    await Zone.find({ pairId: pair._id, $or: [{ manual: true }, { deleted: true }] }).distinct('zoneId'),
+  );
+  const open = zones.filter((z) => !locked.has(z.zoneId));
+
+  if (open.length) {
     await Zone.bulkWrite(
-      zones.map(({ zoneId, createdAt, candleTime, touchedAt, confirmedAt, invalidatedAt, ...rest }) => ({
+      open.map(({ zoneId, createdAt, candleTime, touchedAt, confirmedAt, invalidatedAt, ...rest }) => ({
         updateOne: {
           filter: { zoneId },
           update: {
@@ -35,6 +41,11 @@ export const PUT = eaRoute(async (request) => {
       })),
     );
   }
-  await Zone.deleteMany({ pairId: pair._id, zoneId: { $nin: zones.map((z) => z.zoneId) } });
-  return json({ saved: zones.length });
+  await Zone.deleteMany({
+    pairId: pair._id,
+    zoneId: { $nin: zones.map((z) => z.zoneId) },
+    manual: { $ne: true },
+    deleted: { $ne: true },
+  });
+  return json({ saved: open.length });
 });

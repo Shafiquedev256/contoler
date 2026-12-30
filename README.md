@@ -90,3 +90,15 @@ The EA runs only while MT5 is running.
 | history does not reach point A | Max bars = Unlimited, open that pair on M5 and scroll back, wait a minute. |
 | history does not contain point A's price | Broker history differs across timeframes. Download more history, or raise `InpPriceTolerance`. |
 | No ... zone (Experts log) | No lower timeframe had two internal pairs. This is the rule in your brief. |
+
+## 7. Editing zones from the app
+
+| Request | Body |
+|---|---|
+| `POST /api/zones` | `pairId`, `level`, `direction`, `top`, `bottom`, optional `candleTime` (seconds) |
+| `PATCH /api/zones/{id}` | any of `level`, `direction`, `top`, `bottom`, `status` |
+| `DELETE /api/zones/{id}` | none |
+
+All need a signed-in session and a same-origin `Origin` header. Added and edited zones are marked `manual`,
+and deleted zones are kept hidden, so the EA's snapshot (`PUT /api/ea/zones`) does not undo them.
+The EA itself does not know about these changes: its chart and its own alerts still follow its analysis.
