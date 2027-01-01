@@ -137,6 +137,53 @@ export const Zone = model('Zone', zoneSchema);
 export const Alert = model('Alert', alertSchema);
 export const Leg = model('Leg', legSchema);
 
+/** A trade taken on the phone. The phone is the editor; this is its stored copy. */
+const tradeSchema = new Schema(
+  {
+    tradeId: { type: String, required: true, unique: true },
+    pairId: { type: String, default: '' },
+    symbol: { type: String, required: true },
+    broker: { type: String, default: '' },
+    digits: { type: Number, default: 5 },
+    direction: { type: String, enum: ['long', 'short'], required: true },
+    entry: { type: Number, required: true },
+    stop: { type: Number, required: true },
+    initialStop: { type: Number, required: true },
+    target: { type: Number, required: true },
+    lots: { type: Number, required: true },
+    positions: { type: Number, required: true },
+    contractSize: { type: Number, required: true },
+    risk: { type: Number, required: true },
+    status: { type: String, enum: ['open', 'closed'], required: true },
+    takenAt: { type: Date, required: true },
+    closedAt: Date,
+    exit: Number,
+    profit: Number,
+    result: { type: String, enum: ['win', 'loss', 'breakeven'] },
+    note: { type: String, default: '' },
+  },
+  { timestamps: true },
+);
+tradeSchema.index({ takenAt: -1 });
+export const Trade = model('Trade', tradeSchema);
+
+/** Totals over the closed trades, rewritten after every trade change. */
+const performanceSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true },
+    closed: Number,
+    wins: Number,
+    losses: Number,
+    breakeven: Number,
+    winRate: Number,
+    lossRate: Number,
+    profit: Number,
+    pairs: { type: Schema.Types.Mixed, default: [] },
+  },
+  { timestamps: true },
+);
+export const Performance = model('Performance', performanceSchema);
+
 /** The EA's chart objects for one pair and timeframe, stored as sent. */
 const drawingSchema = new Schema({
   pairId: { type: Schema.Types.ObjectId, required: true },
