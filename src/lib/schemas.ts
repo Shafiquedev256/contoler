@@ -136,3 +136,33 @@ export const zoneUpdateSchema = z
   .object({ ...zoneFields, status: z.enum(ZONE_STATUSES) })
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to change' });
+
+const money = z.number().finite();
+
+/** A trade as the phone sends it. Times are UTC seconds. */
+export const tradeSchema = z
+  .object({
+    pairId: z.string().max(200),
+    symbol,
+    broker: z.string().max(100),
+    digits: z.number().int().min(0).max(10),
+    direction: z.enum(['long', 'short']),
+    entry: price,
+    stop: price,
+    initialStop: price,
+    target: price,
+    lots: price,
+    positions: z.number().int().min(1).max(1000),
+    contractSize: price,
+    risk: money.min(0),
+    status: z.enum(['open', 'closed']),
+    takenAt: epoch.min(1),
+    closedAt: epoch.min(1).optional(),
+    exit: price.optional(),
+    profit: money.optional(),
+    result: z.enum(['win', 'loss', 'breakeven']).optional(),
+    note: z.string().max(2000),
+  })
+  .refine((v) => v.status === 'open' || (v.closedAt !== undefined && v.profit !== undefined && v.result !== undefined), {
+    message: 'A closed trade needs closedAt, profit and result',
+  });
